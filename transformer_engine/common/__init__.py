@@ -60,10 +60,12 @@ def _find_shared_object_in_te_dir(te_path: Path, prefix: str) -> Optional[Path]:
         te_path,  # Editable build.
         te_path / "transformer_engine",  # Regular source build.
         te_path / "transformer_engine/wheel_lib",  # PyPI.
+        te_path / "build/lib.linux-aarch64-cpython-312/transformer_engine/",
     )
 
     # Search.
     for dir_path in search_paths:
+        #print(dir_path,prefix,_get_sys_extension())
         if not dir_path.is_dir():
             continue
         for file_path in dir_path.iterdir():
@@ -97,13 +99,16 @@ def _get_shared_object_file(library: str) -> Path:
 
     # Search for shared lib in imported directory
     te_path = Path(importlib.util.find_spec("transformer_engine").origin).parent.parent
+    #print("TE path:",te_path)
     so_path = _find_shared_object_in_te_dir(te_path, so_prefix)
+    #print("TE so:", so_path)
     if so_path is not None:
         return so_path
 
     # Search for shared lib in site-packages directory
     te_path = Path(sysconfig.get_paths()["purelib"])
     so_path = _find_shared_object_in_te_dir(te_path, so_prefix)
+    print("SP so:",so_path)
     if so_path is not None:
         return so_path
 
